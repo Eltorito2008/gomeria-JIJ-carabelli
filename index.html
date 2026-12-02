@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gomería JIJ - Sistema de Gestión y Ventas</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+    <header class="encabezado">
+        <div class="contenedor header-flex">
+            <div class="logo-marca">
+                <span class="icono-rueda">⚙️</span>
+                <div>
+                    <h1>GOMERÍA " JIJ "</h1>
+                    <p>Neumáticos, Alineación, Balanceo y Servicios - Coronel Brandsen</p>
+                </div>
+            </div>
+            <div class="info-turno">
+                <span id="fecha-actual"></span>
+                <span class="badge-estado">SISTEMA ACTIVO</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="contenedor grid-principal">
+        <!-- SECCIÓN 1: GESTIÓN DE PRODUCTOS Y STOCK -->
+        <section class="panel panel-inventario">
+            <h2>1. Alta de Productos / Sumar Stock</h2>
+            <form id="form-producto" class="formulario-gomeria" novalidate>
+                <div class="campo-grupo">
+                    <label for="codigo-prod">Código / Medida (Ej: NEU-175-65):</label>
+                    <input type="text" id="codigo-prod" name="codigo" placeholder="Ej: NEU-185-60" required>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="nombre-prod">Descripción del Producto / Servicio:</label>
+                    <input type="text" id="nombre-prod" name="nombre" placeholder="Ej: Cubierta Pirelli P400 175/65 R14" required>
+                </div>
+
+                <div class="campo-doble">
+                    <div class="campo-grupo">
+                        <label for="categoria-prod">Categoría:</label>
+                        <select id="categoria-prod" name="categoria" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="Neumáticos">Neumáticos</option>
+                            <option value="Llantas">Llantas</option>
+                            <option value="Cámaras y Válvulas">Cámaras y Válvulas</option>
+                            <option value="Parches e Insumos">Parches e Insumos</option>
+                            <option value="Servicios">Servicios (Balanceo/Parche)</option>
+                        </select>
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="marca-prod">Marca:</label>
+                        <input type="text" id="marca-prod" name="marca" placeholder="Ej: Pirelli / Fate" required>
+                    </div>
+                </div>
+
+                <div class="campo-doble">
+                    <div class="campo-grupo">
+                        <label for="precio-prod">Precio Unitario ($ ARS):</label>
+                        <input type="number" id="precio-prod" name="precio" min="1" step="0.01" placeholder="85000" required>
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="stock-prod">Cantidad a Agregar (Stock):</label>
+                        <input type="number" id="stock-prod" name="stock" min="1" step="1" placeholder="4" required>
+                    </div>
+                </div>
+
+                <p id="mensaje-form" class="alerta-form"></p>
+
+                <div class="botones-form">
+                    <button type="submit" class="btn btn-primario">Guardar / Sumar al Stock</button>
+                    <button type="button" id="btn-limpiar" class="btn btn-secundario">Limpiar</button>
+                </div>
+            </form>
+
+            <hr class="separador-taller">
+
+            <div class="cabecera-tabla">
+                <h3>Catálogo e Inventario Actual</h3>
+                <input type="text" id="buscador-prod" placeholder="Buscar por código, medida o marca...">
+            </div>
+
+            <div class="tabla-responsive">
+                <table class="tabla-gomeria">
+                    <thead>
+                        <tr>
+                            <th>Cód.</th>
+                            <th>Producto</th>
+                            <th>Cat.</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-productos"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: CARRITO DE COMPRAS Y TICKET -->
+        <section class="panel panel-ventas">
+            <h2>2. Carrito de Venta y Facturación</h2>
+
+            <div class="datos-cliente">
+                <div class="campo-doble">
+                    <div class="campo-grupo">
+                        <label for="nombre-cliente">Cliente / Patente:</label>
+                        <input type="text" id="nombre-cliente" placeholder="Ej: Juan Pérez - AB 123 CD">
+                    </div>
+                    <div class="campo-grupo">
+                        <label for="metodo-pago">Método de Pago (Descuentos):</label>
+                        <select id="metodo-pago">
+                            <option value="efectivo">Efectivo (10% Descuento)</option>
+                            <option value="transferencia">Transferencia (5% Descuento)</option>
+                            <option value="debito">Tarjeta de Débito (Sin desc.)</option>
+                            <option value="credito">Tarjeta de Crédito (+15% Recargo)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tabla-responsive">
+                <table class="tabla-gomeria tabla-carrito">
+                    <thead>
+                        <tr>
+                            <th>Detalle</th>
+                            <th>Cant.</th>
+                            <th>Unit.</th>
+                            <th>Subtotal</th>
+                            <th>Quitar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-carrito">
+                        <tr><td colspan="5" class="texto-vacio">El carrito está vacío. Agregue productos del catálogo.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="resumen-totales">
+                <div class="fila-total">
+                    <span>Subtotal Neto:</span>
+                    <span id="subtotal-venta">$0.00</span>
+                </div>
+                <div class="fila-total">
+                    <span id="etiqueta-ajuste">Descuento / Recargo:</span>
+                    <span id="monto-ajuste">$0.00</span>
+                </div>
+                <div class="fila-total">
+                    <span>IVA (21%):</span>
+                    <span id="monto-iva">$0.00</span>
+                </div>
+                <div class="fila-total total-destacado">
+                    <span>TOTAL A PAGAR:</span>
+                    <span id="total-final">$0.00</span>
+                </div>
+            </div>
+
+            <div class="acciones-venta">
+                <button type="button" id="btn-finalizar-venta" class="btn btn-exito">Confirmar Venta y Generar Ticket</button>
+                <button type="button" id="btn-vaciar-carrito" class="btn btn-peligro">Vaciar Carrito</button>
+            </div>
+
+            <!-- CONTENEDOR DEL TICKET DIGITAL -->
+            <div id="contenedor-ticket" class="ticket-oculto">
+                <div class="ticket-papel" id="ticket-imprimible"></div>
+                <div class="acciones-ticket">
+                    <button type="button" id="btn-imprimir-ticket" class="btn btn-primario">Imprimir Ticket</button>
+                    <form action="php/procesar_venta.php" method="POST" target="_blank" id="form-enviar-php">
+                        <input type="hidden" name="cliente_php" id="input-cliente-php">
+                        <input type="hidden" name="metodo_php" id="input-metodo-php">
+                        <input type="hidden" name="total_php" id="input-total-php">
+                        <input type="hidden" name="detalle_php" id="input-detalle-php">
+                        <button type="submit" class="btn btn-secundario">Registrar en Servidor (PHP)</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="pie-pagina">
+        <p>EET N°1 Coronel Brandsen - Diseño e Implementación de Sitios Web (7mo 5ta) - Docente: Carabelli - 2026</p>
+    </footer>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
